@@ -48,6 +48,57 @@ img { display: block; max-width: 100%; }
 .hero nav a { font-weight: 600; text-decoration: none; padding-block: 8px; }
 .hero nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
+.menu-button { display: none; }
+
+/* On phones, the links move into a menu that slides in from the right */
+@media (max-width: 760px) {
+  .hero { padding-block: 16px; gap: 4px 16px; }
+  .hero p { order: 3; width: 100%; }
+  .menu-button {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    gap: 6px;
+    align-content: center;
+    justify-items: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -11px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .menu-button span { width: 26px; height: 3px; border-radius: 2px; background: currentColor; transition: transform 0.25s, opacity 0.25s; }
+  .menu-open .menu-button { color: var(--white); }
+  .menu-open .menu-button span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+  .menu-open .menu-button span:nth-child(2) { opacity: 0; }
+  .menu-open .menu-button span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+  .hero nav {
+    position: fixed;
+    z-index: 2;
+    inset: 0 0 0 auto;
+    width: min(76vw, 300px);
+    flex-flow: column nowrap;
+    gap: 4px;
+    padding: 88px 28px 28px;
+    overflow-y: auto;
+    background: var(--navy);
+    color: var(--white);
+    visibility: hidden;
+    transform: translateX(100%);
+    transition: transform 0.25s ease-out, visibility 0.25s;
+  }
+  .hero nav a { font: 600 1.5rem/1.2 var(--display); padding-block: 12px; }
+  .menu-open .hero nav { visibility: visible; transform: none; }
+
+  .menu-backdrop { position: fixed; z-index: 1; inset: 0; background: rgb(16 33 63 / 0.5); opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+  .menu-open .menu-backdrop { opacity: 1; visibility: visible; }
+  .menu-open { overflow: hidden; }
+}
+
 /* === Home === */
 #home { background: var(--gold); padding-block: clamp(16px, 3vw, 40px) clamp(56px, 8vw, 96px); }
 .home-content {
@@ -147,9 +198,9 @@ footer { background: var(--navy); color: #b9c4d8; padding-block: 0 32px; font-si
   .project-thumbnails, .project-thumbnail:only-child { grid-template-columns: minmax(0, 1fr); }
   .project-thumbnail:only-child { gap: 18px; }
   .project-thumbnails { gap: 44px; }
-  .hero nav { width: 100%; justify-content: space-between; gap: 0 8px; font-size: 0.9375rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #cursor { animation: none; }
+  .menu-button span, .hero nav, .menu-backdrop { transition: none !important; }
 }

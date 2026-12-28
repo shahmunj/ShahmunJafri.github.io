@@ -178,9 +178,33 @@ const phrases = [
   
 
   
+  // Phone menu: opens with the button; closes with the button, a link, a tap outside, or Escape
+  function setUpMenu() {
+    const root = document.documentElement;
+    const button = document.querySelector(".menu-button");
+
+    function setOpen(open) {
+      root.classList.toggle("menu-open", open);
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+
+    button.addEventListener("click", () => setOpen(!root.classList.contains("menu-open")));
+    document.querySelector(".menu-backdrop").addEventListener("click", () => setOpen(false));
+    document.querySelectorAll("#site-menu a").forEach(a => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && root.classList.contains("menu-open")) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    matchMedia("(min-width: 761px)").addEventListener("change", () => setOpen(false));
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     const typewriterEl = document.getElementById("typewriter");
     const projects = document.getElementById("projects");
+    setUpMenu();
     if (typewriterEl) writeLoop();
 
     if(projects) renderProjects(projectArray);
