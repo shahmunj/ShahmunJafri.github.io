@@ -14,6 +14,11 @@ const phrases = [
 
   //typewriting animation
   async function writeLoop() {
+    // Visitors who turn off animations see the first phrase, without typing
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.innerText = phrases[0];
+      return;
+    }
     while (true) {
       let curWord = phrases[curPhraseIndex];
   
@@ -36,28 +41,63 @@ const phrases = [
     }
   }
 
+  // Each project's page and illustration are found from its title:
+  // "Custom Shell" uses projects/custom-shell/ and images/art/custom-shell.svg
   const projectArray = [
     {
       category: "Computer Science",
       projects: [
-        "Custom Shell", 
-        "Currency Exchange", 
-        "Custom Heap Allocator",
-        "Assembly Project"
+        {
+          title: "Custom Shell",
+          summary: "A mini command-line interpreter with pipes, redirection, and background processes.",
+          tech: ["C", "Unix", "Make"]
+        },
+        {
+          title: "Currency Exchange",
+          summary: "A hash table that stores custom currency objects and handles collisions with quadratic probing.",
+          tech: ["C++", "Hash tables", "OOP"]
+        },
+        {
+          title: "Custom Heap Allocator",
+          summary: "My own malloc and free, with best-fit placement, block splitting, and coalescing.",
+          tech: ["C", "Memory management", "Make"]
+        },
+        {
+          title: "Assembly Project",
+          summary: "Reads two integers and shows their sum and difference, built from reusable procedures.",
+          tech: ["x86 Assembly", "Irvine32"]
+        }
       ]
     },
     {
       category: "Data Science",
       projects: [
-        "California Wildfire Project",
-        "Number Recognition"
+        {
+          title: "California Wildfire Project",
+          summary: "How building materials, age, and location affected which buildings survived wildfires from 2014 to 2024.",
+          tech: ["Python", "Pandas", "GeoPandas", "scikit-learn", "Folium", "Seaborn"]
+        },
+        {
+          title: "Number Recognition",
+          summary: "Recognizing handwritten digits, from simple linear regression to gradient descent.",
+          tech: ["Python", "NumPy", "Pandas", "Matplotlib", "Jupyter"]
+        }
       ]
     },
     {
       category: "Apps",
       projects: [
-        "Printing Company Database"
-       ]
+        {
+          title: "Video Streaming Platform",
+          summary: "A video platform built from scratch, starting with my own database engine and HTTP server. In progress, with streaming next.",
+          tech: ["C++17", "B-tree", "Sockets", "HTTP", "CMake", "GitHub Actions"]
+        },
+        {
+          title: "Printing Company Database",
+          summary: "Built during my internship at Inprintz. It replaced a paper workflow with a web app that tracks every order from intake to completion.",
+          tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Docker"]
+        }
+      ]
     }
   ];
 
@@ -89,26 +129,44 @@ const phrases = [
         const thumbGrid = document.createElement("div");
         thumbGrid.className = "project-thumbnails";
         
-        projects.forEach(title => {
+        projects.forEach(({ title, summary, tech }) => {
           const slug = formatSlug(title);
           const a = document.createElement("a");
-          a.href = `projects/${slug}/`;
+          a.href = `projects/${slug}/index.html`;
           a.className = "project-thumbnail";
           
           const container = document.createElement("div");
           container.className = "thumbnail-image-container";
           
           const img = document.createElement("img");
-          img.src = `images/${slug}.png`;
-          img.alt = title;
+          img.src = `images/art/${slug}.svg`;
+          img.alt = "";
+          img.loading = "lazy";
           
           const overlay = document.createElement("div");
           overlay.className = "thumbnail-title";
           overlay.textContent = title;
           
           container.appendChild(img);
-          container.appendChild(overlay);
           a.appendChild(container);
+
+          const text = document.createElement("div");
+          text.className = "thumbnail-text";
+          text.appendChild(overlay);
+
+          const p = document.createElement("p");
+          p.textContent = summary;
+          text.appendChild(p);
+
+          const list = document.createElement("ul");
+          list.className = "tech";
+          tech.forEach(name => {
+            const li = document.createElement("li");
+            li.textContent = name;
+            list.appendChild(li);
+          });
+          text.appendChild(list);
+          a.appendChild(text);
           
           thumbGrid.appendChild(a);
         });    

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Streaming Platform</title>
+    <link rel="stylesheet" href="../../css/project.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Video Streaming Platform</h1>
+      <p>A video platform I'm building from scratch in C++. The database engine and the HTTP server are working. Video upload and streaming come next.</p>
+      <ul class="tech">
+        <li>C++17</li>
+        <li>B-tree</li>
+        <li>Sockets</li>
+        <li>HTTP</li>
+        <li>CMake</li>
+        <li>GitHub Actions</li>
+      </ul>
+    </header>
+
+    <main>
+      <section>
+        <h2>Overview</h2>
+        <p>Instead of using SQLite or a web framework, I'm writing each layer myself to understand what sits under the tools most developers take for granted. That means learning how a database lays data out on disk, finds a record without scanning everything, and survives a restart.</p>
+        <p>Video details are stored in a database file made of 4 KB pages and indexed by a B-tree. An HTTP server built directly on sockets lets a client create, read, update, and delete them as JSON.</p>
+      </section>
+
+      <section>
+        <h2>Features</h2>
+        <ul>
+          <li>Persistent storage with a page cache, saved to disk after each operation</li>
+          <li>B-tree index with insert, find, update, and remove, including leaf and internal node splits</li>
+          <li>HTTP server with <code>GET</code>, <code>POST</code>, <code>PUT</code>, and <code>DELETE</code> routes and a hand-written JSON parser</li>
+          <li>A validator that walks the whole tree to check key order, depth, and record layout</li>
+          <li>Unit, stress, and server integration tests, with the database tests run on every push by GitHub Actions</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Sample Code</h2>
+        <p>Walking down the tree to the leaf page that holds a video:</p>
+        <pre><code>
+Page* BTree::findLeafFor(uint32_t key, std::vector&lt;uint64_t&gt;&amp; path, uint64_t&amp; outLeafPageNum){
+    uint64_t pageNum = this-&gt;rootPage;
+    Page* page = pager.getPage(pageNum);
+
+    while(getNodeType(page) == NodeType::INTERNAL){
+        path.push_back(pageNum);
+        pageNum = findChildPage(page, key);
+        page = pager.getPage(pageNum);
+    }
+
+    outLeafPageNum = pageNum;
+    return page;
+}
+        </code></pre>
+      </section>
+
+      <section>
+        <h2>What's Next</h2>
+        <ul>
+          <li>Uploading video files through the server</li>
+          <li>Streaming video with HTTP range requests</li>
+          <li>A frontend for browsing and watching videos</li>
+          <li>Write-ahead logging, so a crash can't corrupt the database</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Explore the Code</h2>
+        <p>Check out the full project on <a href="https://github.com/shahmunj/VideoUploading" target="_blank">GitHub</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p><a href="../../index.html#projects">← Back to Projects</a></p>
+    </footer>
+  </body>
+</html>
